@@ -9,13 +9,25 @@ services:
     container_name: telco-churn-api
     ports:
       - "8000:8000"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1024M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
     volumes:
-      - ./xgboost_churn_model.rds:/app/xgboost_churn_model.rds
+      - ./xgboost_churn_model.rds:/app/xgboost_churn_model.rds:ro
     environment:
       - PORT=8000
-    restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
-      timeout: 10s
+      timeout: 5s
       retries: 3
